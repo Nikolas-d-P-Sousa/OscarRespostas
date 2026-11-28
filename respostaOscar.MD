@@ -537,6 +537,46 @@ db.oscar.updateMany({ vencedor: 0 }, { $set: { vencedor: false } })
 **7.2** Inclua no banco 3 filmes que nunca foram nomeados ao Oscar, mas que você acha que merecem. Use dados fictícios mas realistas.
 
 **7.3** Adicione uma nova categoria chamada "BEST INTERNATIONAL FEATURE FILM" com alguns vencedores recentes (2020-2024).
+R:
+```
+db.oscar.insertMany([
+  {
+    ano_cerimonia: 2020,
+    categoria: "BEST INTERNATIONAL FEATURE FILM",
+    nome_do_indicado: "South Korea",
+    nome_do_filme: "Parasite",
+    vencedor: true
+  },
+  {
+    ano_cerimonia: 2021,
+    categoria: "BEST INTERNATIONAL FEATURE FILM",
+    nome_do_indicado: "Denmark",
+    nome_do_filme: "Another Round",
+    vencedor: true
+  },
+  {
+    ano_cerimonia: 2022,
+    categoria: "BEST INTERNATIONAL FEATURE FILM",
+    nome_do_indicado: "Japan",
+    nome_do_filme: "Drive My Car",
+    vencedor: true
+  },
+  {
+    ano_cerimonia: 2023,
+    categoria: "BEST INTERNATIONAL FEATURE FILM",
+    nome_do_indicado: "Germany",
+    nome_do_filme: "All Quiet on the Western Front",
+    vencedor: true
+  },
+  {
+    ano_cerimonia: 2024,
+    categoria: "BEST INTERNATIONAL FEATURE FILM",
+    nome_do_indicado: "United Kingdom",
+    nome_do_filme: "The Zone of Interest",
+    vencedor: true
+  }
+]);
+```
 
 **7.4** Corrija possíveis erros de digitação nos nomes dos filmes (ex: espaços extras, caracteres especiais desnecessários).
 R:
