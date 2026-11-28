@@ -247,7 +247,12 @@ db.oscar.countDocuments({nome_do_indicado: "Denzel Washington")
 **3.12** Liste todos os Oscars que Denzel Washington ganhou (ano, categoria, filme).
 
 R:  Glory (1990) -  ACTOR IN SUPPORTING ROLE
+
     Training Day (2002) - ACTOR IN A LEADING ROLE
+
+```
+db.oscar.find({nome_do_indicado: "Denzel Washington", vencedor:1}, {ano_cerimonia:1, nome_do_filme:1, categoria:1})
+```
 
 ---
 
@@ -284,11 +289,17 @@ db.oscar.distinct("nome_do_indicado", { vencedor: 1 }).length
 R: Olhe o arquivo "Oustanding Movies"
 
 ```
-
+db.oscar.find(
+  { categoria: { $in: ["OUTSTANDING PICTURE", "BEST PICTURE"] }, vencedor: 1 },
+  { _id: 0 ,categoria: 1, ano_cerimonia: 1, nome_do_filme: 1 }
 ```
 **4.5** Quantos filmes diferentes já ganharam o Oscar?
 
+R: 1329
 
+```
+db.oscar.distinct("nome_do_filme", { vencedor: 1 }).length
+```
 
 ---
 
