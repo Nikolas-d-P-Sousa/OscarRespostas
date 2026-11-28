@@ -380,9 +380,44 @@ db.oscar.aggregate([
 
 **5.4** Encontre todos os artistas que foram indicados em categorias diferentes (ex: ator e diretor).
 
+R: Olhe o arquivo "Protean"
+
+```
+db.oscar.aggregate([
+  // 1. Agrupa por artista e coleta um conjunto de categorias únicas
+  { 
+    $group: { 
+      _id: "$nome_do_indicado", 
+      categorias: { $addToSet: "$categoria" },
+      total_indicacoes: { $sum: 1 }
+    } 
+  },
+  // 2. Filtra apenas quem tem mais de 1 categoria diferente (verifica se o índice 1 do array existe)
+  { 
+    $match: { 
+      "categorias.1": { $exists: true } 
+    } 
+  },
+  // 3. Ordena pelo maior número de indicações (ou por _id: 1 para ordem alfabética)
+  { 
+    $sort: { total_indicacoes: -1 } 
+  }
+]).forEach(doc => print(`${doc._id} (${doc.total_indicacoes}) - [${doc.categorias.join(", ")}]`));
+```
+
+Robozão dnv :(
+
 **5.5** Quantos indicados têm exatamente 1 indicação na história?
 
-R: Olhe o arquivo "Unicos"
+R: 5589
+
+```
+db.oscar.aggregate([
+  { $group: { _id: "$nome_do_indicado", total_indicacoes: { $sum: 1 } } },
+  { $match: { total_indicacoes: 1 } },
+  { $count: "total_indicados_unicos" }
+]);
+```
 
 **5.6** Qual o maior números de indicados em um único ano? Essa é uma pergunta franca.  
 
