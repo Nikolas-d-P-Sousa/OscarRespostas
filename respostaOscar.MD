@@ -130,6 +130,14 @@ db["oscar"].find({categoria: "ACTRESS"}).sort({ano_cerimonia: -1}).limit(1)
 
 **2.6** Liste todas as categorias que contêm a palavra "DIRECTING" no nome.
 
+R:'DIRECTING',
+  'DIRECTING (Comedy Picture)',
+  'DIRECTING (Dramatic Picture)'
+
+```
+db.oscar.distinct("categoria", { categoria: /DIRECTING/ })
+```
+
 ---
 
 ## Nível 3: Atores e Atrizes Famosos
@@ -138,33 +146,108 @@ db["oscar"].find({categoria: "ACTRESS"}).sort({ano_cerimonia: -1}).limit(1)
 
 **3.1** Quantas vezes Natalie Portman foi indicada ao Oscar?
 
+R: 3
+
+```
+db.oscar.countDocuments({ nome_do_indicado: "Natalie Portman" })
+```
+
 **3.2** Quantos Oscars Natalie Portman ganhou?
+
+R: 1
+
+```
+db.oscar.countDocuments({ nome_do_indicado: "Natalie Portman", vencedor: 1 })
+```
 
 **3.3** Em quais anos e por quais filmes Natalie Portman foi indicada?
 
+R:  Closer (2005)
+    Black Swan (2011)
+    Jackie (2017)
+```
+db.oscar.find(
+  { nome_do_indicado: "Natalie Portman" },
+  { _id: 0, ano_cerimonia: 1, nome_do_filme: 1 }
+).sort({ ano_cerimonia: 1 })
+```
+
 **3.4** Liste todas as indicações de Natalie Portman mostrando: ano, categoria, filme e se venceu.
+
+R: Closer (2005) ACTRESS IN A SUPPORTING ROLE/ Não venceu
+    Black Swan (2011) ACTRESS IN A LEADING ROLE/ Venceu
+    Jackie (2017) ACTRESS IN A LEADING ROLE/ Não venceu
+
+```
+db.oscar.find(
+  { nome_do_indicado: "Natalie Portman" },
+  { _id: 0, ano_cerimonia: 1, categoria: 1, nome_do_filme: 1, vencedor: 1 }
+).sort({ ano_cerimonia: 1 })
+```
 
 ### Viola Davis
 
 **3.5** Quantas vezes Viola Davis foi indicada ao Oscar?
 
+R: 4
+```
+db.oscar.countDocuments({nome_do_indicado: "Viola Davis"})
+```
+
 **3.6** Quantos Oscars Viola Davis ganhou?
 
+R: 1
+```
+db.oscar.countDocuments({ nome_do_indicado: "Viola Davis", vencedor: 1 })
+```
+
 **3.7** Por quais filmes Viola Davis foi indicada?
+
+R:  Doubt
+    The Help
+    Fences
+    Ma Rainey's Black Bottom
+
 
 ### Amy Adams
 
 **3.8** Amy Adams já ganhou algum Oscar?
 
+R: Não
+
+```
+db.oscar.countDocuments({nome_do_indicado: "Amy Adams", vencedor: 1})
+```
+
 **3.9** Quantas vezes Amy Adams foi indicada sem ganhar?
+
+R: 6 Vezes
+
+```
+db.oscar.countDocuments({nome_do_indicado: "Amy Adams"})
+```
 
 ### Denzel Washington
 
 **3.10** Denzel Washington já ganhou algum Oscar?
 
+R: Sim
+```
+db.oscar.countDocuments({nome_do_indicado: "Denzel Washington")
+```
+
 **3.11** Quantas vezes Denzel Washington foi indicado ao Oscar?
 
+R: 9 vezes
+
+```
+db.oscar.countDocuments({nome_do_indicado: "Denzel Washington")
+```
+
 **3.12** Liste todos os Oscars que Denzel Washington ganhou (ano, categoria, filme).
+
+R:  Glory (1990) -  ACTOR IN SUPPORTING ROLE
+    Training Day (2002) - ACTOR IN A LEADING ROLE
 
 ---
 
@@ -172,13 +255,40 @@ db["oscar"].find({categoria: "ACTRESS"}).sort({ano_cerimonia: -1}).limit(1)
 
 **4.1** Quem ganhou o primeiro Oscar para Melhor Atriz (ACTRESS)? Em que ano e por qual filme?
 
+R: Janet Gaynor ganhou o primeiro Oscar de melhor atriz em 1928 pelo filme "7th Heaven"
+
+```
+db.oscar.find({ categoria: "ACTRESS", vencedor: 1 })
+  .sort({ ano_cerimonia: 1 }).limit(1)
+```
+
 **4.2** Quem ganhou o primeiro Oscar para Melhor Ator (ACTOR)? Em que ano e por qual filme?
+
+R: Emil Janning ganhou o primeiro Oscar de melhor ator em 1928 pelo filme "The Last Command"
+
+```
+db.oscar.find({ categoria: "ACTOR", vencedor: 1 })
+  .sort({ ano_cerimonia: 1 }).limit(1)
+```
 
 **4.3** Quantos vencedores existem ao todo na base de dados?
 
+R: 2070
+
+```
+db.oscar.distinct("nome_do_indicado", { vencedor: 1 }).length
+```
+
 **4.4** Liste todos os filmes que ganharam o Oscar de Melhor Filme (categoria "OUTSTANDING PICTURE" ou "BEST PICTURE").
 
+R: Olhe o arquivo "Oustanding Movies"
+
+```
+
+```
 **4.5** Quantos filmes diferentes já ganharam o Oscar?
+
+
 
 ---
 
