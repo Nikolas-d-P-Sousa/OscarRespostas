@@ -419,7 +419,17 @@ db.oscar.aggregate([
 ]);
 ```
 
-**5.6** Qual o maior números de indicados em um único ano? Essa é uma pergunta franca.  
+**5.6** Qual o maior números de indicados em um único ano? Essa é uma pergunta franca.
+
+R: 1944 com 164 indicados
+
+```
+  { $group: { _id: "$ano_cerimonia", indicados: { $addToSet: "$nome_do_indicado" } } },
+  { $project: { ano: "$_id", total: { $size: "$indicados" } } },
+  { $sort: { total: -1 } },
+  { $limit: 1 }
+])
+```
 
 ---
 
@@ -429,23 +439,85 @@ db.oscar.aggregate([
 
 **6.1** A série de filmes Toy Story ganhou Oscars em quais anos?
 
+R:  Toy Story 3 em 2011 por ANIMATED FEATURE FILM e MUSIC (Original SOng)
+    Toy Story 4 em 2020 por ANIMATED FEATURE FILM
+
+```
+db.oscar.find(
+  { nome_do_filme: /Toy Story/i, vencedor: 1 },
+  { _id: 0, ano_cerimonia: 1, categoria: 1, nome_do_filme: 1 }
+)
+```
+  
+
 **6.2** Quantas indicações a franquia Toy Story recebeu no total?
 
+R: 11
+
+```
+db.oscar.countDocuments({ nome_do_filme: /Toy Story/ })
+```
+
 **6.3** Em quais categorias os filmes Toy Story foram indicados?
+
+R:  'ANIMATED FEATURE FILM',
+    'BEST PICTURE',
+    'MUSIC (Original Musical or Comedy Score)',
+    'MUSIC (Original Song)',
+    'SOUND EDITING',
+    'WRITING (Adapted Screenplay)',
+    'WRITING (Screenplay Written Directly for the Screen)
+
+```
+db.oscar.distinct("categoria", { nome_do_filme: /Toy Story/ })
+```
 
 ### Crash
 
 **6.4** Em qual edição do Oscar o filme "Crash" concorreu?
 
+R: O filme Crash concorreu na 78° edição do Oscar no ano de 2006
+
+```
+db.oscar.find({nome_do_filme: "Crash"})
+
+```
+
+Obs: Depois da query, fiz uma conta simples. a primeira edição ocoreu em 1928, Crash concorreu em 2006. 2006 - 1928 = 78
+
 **6.5** Quantas indicações o filme "Crash" recebeu?
 
+R: 6
+
+```
+db.oscar.countDocuments({nome_do_filme: "Crash"})
+```
+
 **6.6** "Crash" ganhou o Oscar de Melhor Filme?
+
+R: Sim
+
+```
+db.oscar.find({
+  nome_do_filme: "Crash",
+  categoria: { $in: ["BEST PICTURE", "OUTSTANDING PICTURE"] },
+  vencedor: 1
+})
+```
 
 ### Central do Brasil
 
 **6.7** O filme "Central do Brasil" aparece no banco de dados?
 
+R: Não
+
+```
+db.oscar.find({nome_do_filme: "Central Brasil"})
+```
+
 **6.8** Se sim, quantas indicações "Central do Brasil" recebeu?
+
+R: Não está no banco de dados, logo não tem nenhuma indicação
 
 ---
 
@@ -453,13 +525,34 @@ db.oscar.aggregate([
 
 **7.1** No campo "vencedor", altere todos os valores "true" (string) para true (booleano) e "false" (string) para false (booleano).
 
+R:
+```
+db.oscar.updateMany({ vencedor: 1 }, { $set: { vencedor: true } })
+```
+
+```
+db.oscar.updateMany({ vencedor: 0 }, { $set: { vencedor: false } })
+```
+
 **7.2** Inclua no banco 3 filmes que nunca foram nomeados ao Oscar, mas que você acha que merecem. Use dados fictícios mas realistas.
 
 **7.3** Adicione uma nova categoria chamada "BEST INTERNATIONAL FEATURE FILM" com alguns vencedores recentes (2020-2024).
 
 **7.4** Corrija possíveis erros de digitação nos nomes dos filmes (ex: espaços extras, caracteres especiais desnecessários).
+R:
+```
+db.oscar.updateMany(
+  {},
+  [{ $set: { nome_do_filme: { $trim: { input: "$nome_do_filme" } } } }]
+)
+```
 
 **7.5** Remova todos os registros com valor NULL no campo nome_do_filme.
+
+R:
+```
+db.oscar.deleteMany({ nome_do_filme: null })
+```
 
 ---
 
