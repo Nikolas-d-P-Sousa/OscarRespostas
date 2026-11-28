@@ -341,47 +341,48 @@ R: Olhe o arquivo "Queridinhos"
 
 ```
 db.oscar.aggregate([
-  // 1. Filtra apenas categorias de atuação (usando regex para pegar ACTOR e ACTRESS)
-  { 
-    $match: { 
-      categoria: { $regex: "ACTOR|ACTRESS", $options: "i" } 
-    } 
-  },
-  // 2. Agrupa pelo campo do nome da pessoa e conta as indicações
-  { 
-    $group: { 
-      _id: "$nome_indicado", // <-- Ajuste para o nome exato do campo no seu Base.json
-      total_indicacoes: { $sum: 1 } 
-    } 
-  },
-  // 3. Mantém apenas quem foi indicado mais de uma vez (> 1)
-  { 
-    $match: { 
-      total_indicacoes: { $gt: 1 } 
-    } 
-  },
-  // 4. Ordena de quem tem mais indicações para quem tem menos
-  { 
-    $sort: { total_indicacoes: -1 } 
-  }
-])
+  { $match: { categoria: { $regex: "ACTOR|ACTRESS", $options: "i" } } },
+  { $group: { _id: "$nome_do_indicado", total_indicacoes: { $sum: 1 } } },
+  { $match: { total_indicacoes: { $gt: 1 } } },
+  { $sort: { total_indicacoes: -1 } }
+]).forEach(doc => print(`${doc._id} (${doc.total_indicacoes})`));
 ```
 
 Só consegui resolver com o robozão :(
 
 **5.2** Qual ator ou atriz tem o maior número de indicações na história do Oscar?
 
-R: Meryl Streep com 21 indicações
-
-
-
-
+R: Meryl Streep com 21 indicações. A query anterior já ordena por qtd de indicações
 
 **5.3** Quais atores foram indicados mais de 3 vezes, mas nunca ganharam?
+
+R: Olhe o arquivo "Azarados"
+
+```
+db.oscar.aggregate([
+  { $match: { categoria: { $regex: "ACTOR|ACTRESS", $options: "i" } } },
+  { 
+    $group: { 
+      _id: "$nome_do_indicado", 
+      total_indicacoes: { $sum: 1 },
+      vitorias: { $sum: "$vencedor" }
+    } 
+  },
+  { 
+    $match: { 
+      total_indicacoes: { $gt: 3 },
+      vitorias: 0
+    } 
+  },
+  { $sort: { total_indicacoes: -1 } }
+]).forEach(doc => print(`${doc._id} (${doc.total_indicacoes})`));
+```
 
 **5.4** Encontre todos os artistas que foram indicados em categorias diferentes (ex: ator e diretor).
 
 **5.5** Quantos indicados têm exatamente 1 indicação na história?
+
+R: Olhe o arquivo "Unicos"
 
 **5.6** Qual o maior números de indicados em um único ano? Essa é uma pergunta franca.  
 
