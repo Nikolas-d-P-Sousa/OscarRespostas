@@ -126,6 +126,36 @@ db["oscar"].find({categoria: "ACTRESS"}).sort({ano_cerimonia: -1}).limit(1)
 
 **2.5** Quais categorias existiam na primeira cerimônia (1928) e não existem mais hoje?
 
+R:  Engineering Effects [1928]
+    Writing (Title Writing) [1928]
+    Directing (Comedy Picture) [1928]
+    Unique and Artistic Picture [1928]
+    Outstanding Picture [1929]
+    Directing (Dramatic Picture) [1928]
+    Art Direction [2012]
+    Writing (Original Story) [1942]
+    Special Award [2018]
+    Actor [1976]
+    Actress [1976]
+
+```
+db.oscar.aggregate([
+  {
+    $group: {
+      _id: "$categoria",
+      primeiro_ano: { $min: "$ano_cerimonia" },
+      ultimo_ano: { $max: "$ano_cerimonia" }
+    }
+  },
+  {
+    $match: {
+      primeiro_ano: 1928,
+      ultimo_ano: { $lt: 2024 } // Substitua 2024 pelo último ano presente na sua base
+    }
+  }
+])
+```
+
 
 
 **2.6** Liste todas as categorias que contêm a palavra "DIRECTING" no nome.
@@ -307,7 +337,45 @@ db.oscar.distinct("nome_do_filme", { vencedor: 1 }).length
 
 **5.1** Quais atores/atrizes foram indicados mais de uma vez? Liste o nome e o número de indicações.
 
+R: Olhe o arquivo "Queridinhos"
+
+```
+db.oscar.aggregate([
+  // 1. Filtra apenas categorias de atuação (usando regex para pegar ACTOR e ACTRESS)
+  { 
+    $match: { 
+      categoria: { $regex: "ACTOR|ACTRESS", $options: "i" } 
+    } 
+  },
+  // 2. Agrupa pelo campo do nome da pessoa e conta as indicações
+  { 
+    $group: { 
+      _id: "$nome_indicado", // <-- Ajuste para o nome exato do campo no seu Base.json
+      total_indicacoes: { $sum: 1 } 
+    } 
+  },
+  // 3. Mantém apenas quem foi indicado mais de uma vez (> 1)
+  { 
+    $match: { 
+      total_indicacoes: { $gt: 1 } 
+    } 
+  },
+  // 4. Ordena de quem tem mais indicações para quem tem menos
+  { 
+    $sort: { total_indicacoes: -1 } 
+  }
+])
+```
+
+Só consegui resolver com o robozão :(
+
 **5.2** Qual ator ou atriz tem o maior número de indicações na história do Oscar?
+
+R: Meryl Streep com 21 indicações
+
+
+
+
 
 **5.3** Quais atores foram indicados mais de 3 vezes, mas nunca ganharam?
 
